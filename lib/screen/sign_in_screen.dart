@@ -1,7 +1,7 @@
-import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:wisata_candi_nada/providers/auth_provider.dart';
+import 'package:wisata_candi_nada/screen/sign_up_screen.dart';
 
 class SignInScreen extends StatefulWidget {
   const SignInScreen({super.key});
@@ -118,24 +118,16 @@ class _SignInScreenState extends State<SignInScreen> {
               ),
               const SizedBox(height: 16),
               // Tautan ke halaman daftar
-              RichText(
-                text: TextSpan(
-                  text: 'Belum punya akun? ',
-                  style: const TextStyle(color: Colors.black54, fontSize: 14),
-                  children: [
-                    TextSpan(
-                      text: 'Daftar di sini',
-                      style: const TextStyle(
-                        color: Colors.blue,
-                        decoration: TextDecoration.underline,
-                      ),
-                      recognizer: TapGestureRecognizer()
-                        ..onTap = () {
-                          // Aksi navigasi ke SignUpScreen jika diperlukan
-                        },
+              TextButton(
+                onPressed: () {
+                  Navigator.push(
+                    context,
+                    MaterialPageRoute(
+                      builder: (context) => const SignUpScreen(),
                     ),
-                  ],
-                ),
+                  );
+                },
+                child: const Text('Belum punya akun? Daftar di sini'),
               ),
             ],
           ),
