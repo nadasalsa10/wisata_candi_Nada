@@ -2,12 +2,11 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:wisata_candi_nada/providers/auth_provider.dart';
 import 'package:wisata_candi_nada/providers/favorite_provider.dart';
-import 'package:wisata_candi_nada/screen/home_screen.dart';
 import 'package:wisata_candi_nada/screen/favorite_screen.dart';
+import 'package:wisata_candi_nada/screen/home_screen.dart';
 import 'package:wisata_candi_nada/screen/profile_screen.dart';
-import 'package:wisata_candi_nada/screen/sign_in_screen.dart';
 import 'package:wisata_candi_nada/screen/search_screen.dart';
-
+import 'package:wisata_candi_nada/screen/sign_in_screen.dart';
 
 void main() {
   WidgetsFlutterBinding.ensureInitialized();
@@ -36,10 +35,14 @@ class MyApp extends StatelessWidget {
       ),
       home: Consumer<AuthProvider>(
         builder: (context, auth, child) {
+          if (!auth.isInitialized) {
+            return const Scaffold(
+              body: Center(child: CircularProgressIndicator()),
+            );
+          }
           return auth.isSignedIn ? const MainScreen() : const SignInScreen();
         },
       ),
-     
     );
   }
 }
@@ -52,17 +55,17 @@ class MainScreen extends StatefulWidget {
 }
 
 class _MainScreenState extends State<MainScreen> {
-  //TODO: 1. Deklarasikan variabel 
+  //TODO: 1. Deklarasikan variabel
   int _currentIndex = 0;
 
-  final List<Widget> _children = [
-    const HomeScreen(),
-    const SearchScreen(),
-    const FavoriteScreen(),
-    const ProfileScreen(),
+  final List<Widget> _children = const [
+    HomeScreen(),
+    SearchScreen(),
+    FavoriteScreen(),
+    ProfileScreen(),
   ];
 
- @override
+  @override
   Widget build(BuildContext context) {
     return Scaffold(
       // TODO: 2. Buat properti body berupa widget yang ditampilkan
@@ -82,24 +85,24 @@ class _MainScreenState extends State<MainScreen> {
           },
           items: const [
             BottomNavigationBarItem(
-              icon: Icon(Icons.home, color: Colors.deepPurple),
+              icon: Icon(Icons.home),
               label: 'Home',
             ),
             BottomNavigationBarItem(
-              icon: Icon(Icons.search, color: Colors.deepPurple),
+              icon: Icon(Icons.search),
               label: 'Search',
             ),
             BottomNavigationBarItem(
-              icon: Icon(Icons.favorite, color: Colors.deepPurple),
+              icon: Icon(Icons.favorite),
               label: 'Favorite',
             ),
             BottomNavigationBarItem(
-              icon: Icon(Icons.person, color: Colors.deepPurple),
+              icon: Icon(Icons.person),
               label: 'Profile',
             ),
           ],
           selectedItemColor: Colors.deepPurple,
-          unselectedItemColor: Colors.deepPurple[100],
+          unselectedItemColor: Colors.deepPurple[200],
           showUnselectedLabels: true,
         ),
       ),

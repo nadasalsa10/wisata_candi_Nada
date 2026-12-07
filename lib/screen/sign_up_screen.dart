@@ -1,5 +1,5 @@
-import 'package:flutter/material.dart';
 import 'package:encrypt/encrypt.dart' as encrypt;
+import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 class SignUpScreen extends StatefulWidget {
@@ -45,7 +45,16 @@ class _SignUpScreenState extends State<SignUpScreen> {
       await prefs.setString('key', key.base64);
       await prefs.setString('iv', iv.base64);
 
-      print('Sign up succeeded');
+      if (!mounted) return;
+
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('Pendaftaran berhasil! Silakan Sign In.'),
+          backgroundColor: Colors.green,
+        ),
+      );
+
+      Navigator.pop(context);
     }
   }
 
@@ -86,12 +95,12 @@ class _SignUpScreenState extends State<SignUpScreen> {
               TextFormField(
                 controller: _usernameController,
                 decoration: const InputDecoration(
-                  labelText: 'Username',
+                  labelText: 'Nama Pengguna',
                   border: OutlineInputBorder(),
                 ),
                 validator: (value) {
                   if (value == null || value.trim().isEmpty) {
-                    return 'Username tidak boleh kosong';
+                    return 'Nama pengguna tidak boleh kosong';
                   }
                   return null;
                 },
@@ -101,7 +110,7 @@ class _SignUpScreenState extends State<SignUpScreen> {
                 controller: _passwordController,
                 obscureText: _obscurePassword,
                 decoration: InputDecoration(
-                  labelText: 'Password',
+                  labelText: 'Kata Sandi',
                   border: const OutlineInputBorder(),
                   suffixIcon: IconButton(
                     icon: Icon(
@@ -120,7 +129,7 @@ class _SignUpScreenState extends State<SignUpScreen> {
                   final password = value?.trim() ?? '';
 
                   if (password.isEmpty) {
-                    return 'Password tidak boleh kosong';
+                    return 'Kata sandi tidak boleh kosong';
                   }
 
                   if (password.length < 8 ||
