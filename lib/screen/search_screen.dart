@@ -92,8 +92,9 @@ class _SearchScreenState extends State<SearchScreen> {
                   )
                 : ListView.builder(
                     itemCount: _filteredCandis.length,
-                    itemBuilder: (context, index) {
+                      itemBuilder: (context, index) {
                       final candi = _filteredCandis[index];
+                      // TODO: 8. Implementasi GestureDetector dan Hero animation
                       return GestureDetector(
                         onTap: () {
                           Navigator.push(

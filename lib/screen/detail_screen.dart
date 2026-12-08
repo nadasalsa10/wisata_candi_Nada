@@ -1,15 +1,73 @@
 import 'package:flutter/material.dart';
-import 'package:provider/provider.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import 'package:wisata_candi_nada/models/candi.dart';
-import 'package:wisata_candi_nada/providers/favorite_provider.dart';
 
-class DetailScreen extends StatelessWidget {
+class DetailScreen extends StatefulWidget {
   final Candi candi;
 
   const DetailScreen({super.key, required this.candi});
 
   @override
+  State<DetailScreen> createState() => _DetailScreenState();
+}
+
+class _DetailScreenState extends State<DetailScreen> {
+  bool isFavorite = false;
+  bool isSignedIn = false;
+
+  // Memeriksa status sign in
+  Future<void> _checkSignInStatus() async {
+    final prefs = await SharedPreferences.getInstance();
+    final signedIn = prefs.getBool('isSignedIn') ?? false;
+    if (!mounted) return;
+    setState(() {
+      isSignedIn = signedIn;
+    });
+  }
+
+  // Memeriksa status favorit
+  Future<void> _loadFavoriteStatus() async {
+    final prefs = await SharedPreferences.getInstance();
+    final favorite = prefs.getBool('favorite_${widget.candi.name}') ?? false;
+    if (!mounted) return;
+    setState(() {
+      isFavorite = favorite;
+    });
+  }
+
+  Future<void> _toggleFavorite() async {
+    final prefs = await SharedPreferences.getInstance();
+    if (!mounted) return;
+
+    // Memeriksa apakah pengguna sudah sign in
+    if (!isSignedIn) {
+      // Jika belum sign in, arahkan ke SignInScreen
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        Navigator.pushReplacementNamed(context, '/signin');
+      });
+      return;
+    }
+
+    final favoriteStatus = !isFavorite;
+    await prefs.setBool('favorite_${widget.candi.name}', favoriteStatus);
+
+    if (!mounted) return;
+    setState(() {
+      isFavorite = favoriteStatus;
+    });
+  }
+
+  @override
+  void initState() {
+    super.initState();
+    _checkSignInStatus();
+    _loadFavoriteStatus();
+  }
+
+  @override
   Widget build(BuildContext context) {
+    final candi = widget.candi;
+
     return Scaffold(
       body: SingleChildScrollView(
         child: Column(
@@ -18,13 +76,14 @@ class DetailScreen extends StatelessWidget {
             // Header Gambar & Tombol Back
             Stack(
               children: [
-                Padding(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 8.0,
-                    vertical: 30.0,
-                  ),
-                  child: Hero(
-                    tag: candi.imageAsset,
+                // image utama
+                Hero(
+                  tag: widget.candi.imageAsset,
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 8.0,
+                      vertical: 30.0,
+                    ),
                     child: ClipRRect(
                       borderRadius: BorderRadius.circular(20),
                       child: Image.asset(
@@ -43,7 +102,7 @@ class DetailScreen extends StatelessWidget {
                   ),
                   child: Container(
                     decoration: BoxDecoration(
-                      color: Colors.deepPurple[100]?.withOpacity(0.8),
+                      color: Colors.deepPurple[100]?.withValues(alpha: 0.8),
                       shape: BoxShape.circle,
                     ),
                     child: IconButton(
@@ -64,31 +123,30 @@ class DetailScreen extends StatelessWidget {
                 children: [
                   const SizedBox(height: 16),
                   // Baris Nama & Tombol Favorit
-                  Consumer<FavoriteProvider>(
-                    builder: (context, favProvider, child) {
-                      final isFav = favProvider.isFavorite(candi);
-                      return Row(
-                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                        children: [
-                          Text(
-                            candi.name,
-                            style: const TextStyle(
-                              fontSize: 20,
-                              fontWeight: FontWeight.bold,
-                            ),
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    children: [
+                      Expanded(
+                        child: Text(
+                          candi.name,
+                          style: const TextStyle(
+                            fontSize: 20,
+                            fontWeight: FontWeight.bold,
                           ),
-                          IconButton(
-                            icon: Icon(
-                              isFav ? Icons.favorite : Icons.favorite_border,
-                              color: isFav ? Colors.red : null,
-                            ),
-                            onPressed: () {
-                              favProvider.toggleFavorite(candi);
-                            },
-                          ),
-                        ],
-                      );
-                    },
+                        ),
+                      ),
+                      IconButton(
+                        onPressed: () {
+                          _toggleFavorite();
+                        },
+                        icon: Icon(
+                          isSignedIn && isFavorite
+                              ? Icons.favorite
+                              : Icons.favorite_border,
+                          color: isSignedIn && isFavorite ? Colors.red : null,
+                        ),
+                      ),
+                    ],
                   ),
                   const SizedBox(height: 16),
                   // Info Lokasi
@@ -103,7 +161,7 @@ class DetailScreen extends StatelessWidget {
                           style: TextStyle(fontWeight: FontWeight.bold),
                         ),
                       ),
-                      Text(': ${candi.location}'),
+                      Expanded(child: Text(': ${candi.location}')),
                     ],
                   ),
                   const SizedBox(height: 8),
@@ -119,7 +177,7 @@ class DetailScreen extends StatelessWidget {
                           style: TextStyle(fontWeight: FontWeight.bold),
                         ),
                       ),
-                      Text(': ${candi.built}'),
+                      Expanded(child: Text(': ${candi.built}')),
                     ],
                   ),
                   const SizedBox(height: 8),
@@ -135,7 +193,7 @@ class DetailScreen extends StatelessWidget {
                           style: TextStyle(fontWeight: FontWeight.bold),
                         ),
                       ),
-                      Text(': ${candi.type}'),
+                      Expanded(child: Text(': ${candi.type}')),
                     ],
                   ),
                   const SizedBox(height: 16),
